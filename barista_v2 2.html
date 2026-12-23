@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>صندوق باریستا | کافه N2</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #20242d;
+      --accent: #c89b6c;
+      --accent-dark: #a67c52;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: #2a2f3a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px; padding-bottom: 110px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 10px 14px; background: var(--card); border-radius: 14px; border: 1px solid var(--border); }
+    header h1 { font-size: 1.05rem; color: var(--accent); }
+    .sync-badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: var(--card-2); color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); display: inline-block; }
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--danger); }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .cat-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; white-space: nowrap; cursor: pointer; }
+    .cat-btn.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: bold; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform .1s, border-color .15s; display: flex; flex-direction: column; }
+    .item-card:active { transform: scale(0.97); }
+    .item-card img { width: 100%; height: 95px; object-fit: cover; background: var(--card-2); }
+    .item-card .info { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .item-card .name { font-size: 0.9rem; font-weight: 600; }
+    .item-card .price { font-size: 0.8rem; color: var(--accent); }
+    .item-card .stock { font-size: 0.7rem; color: var(--muted); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+    .panel h2 { font-size: 0.95rem; margin-bottom: 10px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .cart-row:last-child { border-bottom: none; }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 1rem; cursor: pointer; }
+    .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .pay-btn { padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.8rem; cursor: pointer; }
+    .pay-btn.active { background: var(--accent); color: #111; font-weight: bold; border-color: var(--accent); }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.88rem; margin-top: 6px; }
+    .primary-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: var(--accent); color: #111; font-weight: bold; font-size: 0.95rem; cursor: pointer; margin-top: 10px; }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .order-item { background: var(--card-2); border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; font-size: 0.84rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .order-meta { color: var(--muted); font-size: 0.76rem; margin-top: 3px; }
+    .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); }
+    .empty { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 14px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>☕ صندوق باریستا | کافه N2</h1>
+    <div class="sync-badge"><span class="dot" id="syncDot"></span><span id="syncText">در حال اتصال...</span></div>
+  </header>
+
+  <div class="cats" id="catBar"></div>
+  <div class="grid" id="menuGrid"></div>
+
+  <div class="panel">
+    <h2>
+      <span>سبد سفارش فعلی</span>
+      <span id="cartTotal">۰ تومان</span>
+    </h2>
+    <div id="cartList"><div class="empty">آیتمی انتخاب نشده است</div></div>
+
+    <div class="pay-methods" id="payMethods">
+      <button class="pay-btn active" data-pay="کارتخوان">کارتخوان</button>
+      <button class="pay-btn" data-pay="نقد">نقد</button>
+      <button class="pay-btn" data-pay="کارت به کارت">کارت به کارت</button>
+      <button class="pay-btn" data-pay="حساب قرضی">حساب قرضی</button>
+      <button class="pay-btn" data-pay="مدیریت مهمان">مدیریت مهمان</button>
+    </div>
+
+    <input type="text" id="customerName" placeholder="نام مشتری / مهمان (برای قرضی یا مهمان الزامی)" />
+    <input type="text" id="orderNote" placeholder="یادداشت سفارش (اختیاری)" />
+    <button class="primary-btn" id="submitOrderBtn" disabled>ثبت سفارش و همگام‌سازی ابری</button>
+  </div>
+
+  <div class="panel">
+    <h2>
+      <span>سفارش‌های اخیر شیفت</span>
+      <button class="cat-btn" id="manualSyncBtn" style="padding:4px 10px;font-size:0.75rem;">↻ همگام‌سازی</button>
+    </h2>
+    <div id="ordersList"><div class="empty">هنوز سفارشی ثبت نشده است</div></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://tcmqtptsgovkhcogqkgg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_gVD1cF5115vpvo4dKGeUHA_2RoR4ICv";
+    const CAFE_STATE_ID = "cafe_main";
+    const LOCAL_BACKUP_KEY = "cafeN2_local_cache_v1";
+
+    const sbHeaders = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    };
+
+    const defaultState = () => ({
+      menu: [
+        { id: "m1", name: "اسپرسو دبل", category: "قهوه گرم", price: 65000, stock: 50, img: "" },
+        { id: "m2", name: "لاته", category: "قهوه گرم", price: 95000, stock: 40, img: "" },
+        { id: "m3", name: "آیس آمریکانو", category: "قهوه سرد", price: 85000, stock: 40, img: "" },
+        { id: "m4", name: "چیزکیک", category: "کیک و دسر", price: 110000, stock: 12, img: "" }
+      ],
+      orders: [],
+      dailyExpenses: [],
+      nextNo: 101,
+      shift: "شیفت روز"
+    });
+
+    let state = defaultState();
+    let activeCat = "همه";
+    let selectedPay = "کارتخوان";
+    let cart = {};
+
+    function setSyncStatus(status, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      dot.className = "dot " + (status === "ok" ? "ok" : status === "err" ? "err" : "");
+      label.textContent = text;
+    }
+
+    async function loadCafeState() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/cafe_state?id=eq.${encodeURIComponent(CAFE_STATE_ID)}&select=data,updated_at`,
+          { headers: sbHeaders }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(rows[0].data));
+          setSyncStatus("ok", "متصل به کلود");
+          return rows[0].data;
+        }
+        setSyncStatus("ok", "آماده ثبت اولیه");
+      } catch (err) {
+        console.warn("Supabase load failed:", err);
+        setSyncStatus("err", "آفلاین (کش محلی)");
+      }
+      const cached = localStorage.getItem(LOCAL_BACKUP_KEY);
+      return cached ? JSON.parse(cached) : null;
+    }
+
+    async function saveCafeState(stateObj) {
+      localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(stateObj));
+      try {
+        const payload = [{
+          id: CAFE_STATE_ID,
+          data: stateObj,
+          updated_at: new Date().toISOString()
+        }];
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/cafe_state?on_conflict=id`,
+          { method: "POST", headers: sbHeaders, body: JSON.stringify(payload) }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus("ok", "ذخیره شد ✓");
+        return true;
+      } catch (err) {
+        console.error("Supabase save failed:", err);
+        setSyncStatus("err", "خطا در ذخیره ابری");
+        return false;
+      }
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("fa-IR");
+    }
+
+    function renderCategories() {
+      const cats = ["همه", ...new Set((state.menu || []).map(m => m.category || "سایر"))];
+      const bar = document.getElementById("catBar");
+      bar.innerHTML = "";
+      cats.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (c === activeCat ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => { activeCat = c; renderCategories(); renderMenu(); };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const items = (state.menu || []).filter(m => activeCat === "همه" || (m.category || "سایر") === activeCat);
+      if (!items.length) {
+        grid.innerHTML = '<div class="empty">آیتمی در این دسته نیست</div>';
+        return;
+      }
+      grid.innerHTML = items.map(m => `
+        <div class="item-card" onclick="addToCart('${m.id}')">
+          ${m.img ? `<img src="${m.img}" alt="${m.name}" />` : `<div style="height:95px;background:#20242d;display:flex;align-items:center;justify-content:center;font-size:1.6rem;">☕</div>`}
+          <div class="info">
+            <div class="name">${m.name}</div>
+            <div class="price">${fmt(m.price)} تومان</div>
+            <div class="stock">موجودی: ${fmt(m.stock ?? 0)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.addToCart = function(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      renderCart();
+    };
+
+    window.changeQty = function(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      renderCart();
+    };
+
+    function renderCart() {
+      const list = document.getElementById("cartList");
+      const keys = Object.keys(cart);
+      let total = 0;
+      if (!keys.length) {
+        list.innerHTML = '<div class="empty">آیتمی انتخاب نشده است</div>';
+        document.getElementById("cartTotal").textContent = "۰ تومان";
+        document.getElementById("submitOrderBtn").disabled = true;
+        return;
+      }
+      list.innerHTML = keys.map(id => {
+        const item = (state.menu || []).find(m => m.id === id);
+        if (!item) return "";
+        const qty = cart[id];
+        total += item.price * qty;
+        return `
+          <div class="cart-row">
+            <div>
+              <div><strong>${item.name}</strong></div>
+              <div style="color:var(--muted);font-size:0.78rem;">${fmt(item.price)} × ${fmt(qty)} = ${fmt(item.price * qty)}</div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="changeQty('${id}', -1)">−</button>
+              <span>${fmt(qty)}</span>
+              <button class="qty-btn" onclick="changeQty('${id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("cartTotal").textContent = `${fmt(total)} تومان`;
+      document.getElementById("submitOrderBtn").disabled = false;
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("ordersList");
+      const orders = (state.orders || []).slice().reverse().slice(0, 15);
+      if (!orders.length) {
+        box.innerHTML = '<div class="empty">هنوز سفارشی ثبت نشده است</div>';
+        return;
+      }
+      box.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <div>
+            <div><strong>سفارش #${fmt(o.no)}</strong> — ${fmt(o.total)} تومان</div>
+            <div class="order-meta">${(o.items || []).map(i => `${i.name} (${fmt(i.qty)})`).join("، ")}${o.customer ? " | " + o.customer : ""}</div>
+            <div class="order-meta">${o.time || ""}</div>
+          </div>
+          <span class="badge">${o.payment}${o.settled ? " ✓" : ""}</span>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll(".pay-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedPay = btn.dataset.pay;
+      };
+    });
+
+    document.getElementById("submitOrderBtn").onclick = async () => {
+      const customer = document.getElementById("customerName").value.trim();
+      const note = document.getElementById("orderNote").value.trim();
+      if ((selectedPay === "حساب قرضی" || selectedPay === "مدیریت مهمان") && !customer) {
+        alert("لطفاً نام مشتری یا مهمان را وارد کنید.");
+        return;
+      }
+      const items = [];
+      let total = 0;
+      Object.keys(cart).forEach(id => {
+        const m = (state.menu || []).find(x => x.id === id);
+        if (!m) return;
+        const qty = cart[id];
+        total += m.price * qty;
+        items.push({ id: m.id, name: m.name, price: m.price, qty });
+        if (typeof m.stock === "number") m.stock = Math.max(0, m.stock - qty);
+      });
+      if (!items.length) return;
+
+      const order = {
+        id: "ord_" + Date.now(),
+        no: state.nextNo || 101,
+        items,
+        total,
+        payment: selectedPay,
+        settled: selectedPay !== "حساب قرضی",
+        customer,
+        note,
+        time: new Date().toLocaleString("fa-IR")
+      };
+      state.nextNo = (state.nextNo || 101) + 1;
+      state.orders = state.orders || [];
+      state.orders.push(order);
+
+      cart = {};
+      document.getElementById("customerName").value = "";
+      document.getElementById("orderNote").value = "";
+      renderMenu();
+      renderCart();
+      renderOrders();
+      await saveCafeState(state);
+    };
+
+    document.getElementById("manualSyncBtn").onclick = async () => {
+      const remote = await loadCafeState();
+      if (remote) {
+        state = remote;
+        renderCategories();
+        renderMenu();
+        renderOrders();
+      }
+    };
+
+    async function init() {
+      const remote = await loadCafeState();
+      if (remote) state = remote;
+      renderCategories();
+      renderMenu();
+      renderOrders();
+
+      setInterval(async () => {
+        const latest = await loadCafeState();
+        if (latest && JSON.stringify(latest) !== JSON.stringify(state)) {
+          state = latest;
+          renderCategories();
+          renderMenu();
+          renderOrders();
+        }
+      }, 5000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
