@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صندوق باریستا</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#2b1f17;--mute:#8a7a6d;--line:#eadfd3;--brand:#6f4e37;--accent:#d97f2b;--ok:#1f8a54;--bad:#c6372f}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif}
+body{background:var(--bg);color:var(--ink);font-size:15px;min-height:100vh}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+header h1{font-size:18px}header small{color:#d8c7b8;display:block;font-size:12px}
+header .btn{background:#4a382b;color:#fff}
+button{cursor:pointer;border:0;font-size:14px}
+.btn{border-radius:12px;padding:10px 16px;font-weight:700;background:#efe6dc;color:var(--ink);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:var(--accent);color:#fff}.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:#fbe7e5;color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1200px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px;color:var(--ink);min-height:44px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:130px}
+.row>.btn{flex:0 0 auto;min-width:0}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
+.mute{color:var(--mute);font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:28px 8px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 20px;border-radius:14px;z-index:200;font-weight:700;width:max-content;max-width:90vw}
+.toast.bad{background:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 12px}
+.tabs button{flex:1 0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:700;color:var(--mute)}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hide{display:none!important}
+.overlay{position:fixed;inset:0;background:rgba(30,18,10,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:100}
+.sheet{background:#fff;border-radius:20px;padding:20px;width:min(430px,100%);max-height:92vh;overflow:auto}
+.sheet h2{font-size:17px;margin-bottom:12px}
+.sheet .row{margin-top:10px}
+</style>
+<style>
+.shifts{display:flex;gap:8px;max-width:1200px;margin:auto;padding:12px 14px 0}
+.shifts button{flex:1;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;font-weight:700}
+.shifts button.on{border-color:var(--accent);background:#fdf0e1}
+.pos{display:grid;grid-template-columns:1fr 360px;gap:14px;align-items:start}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;padding:10px;text-align:center;color:var(--ink)}
+.tile:active{transform:scale(.96)}
+.tile .pic{font-size:52px;border-radius:14px;padding:16px 0;height:98px;display:grid;place-items:center}
+.tile b{display:block;margin:8px 0 2px;font-size:15px}
+.tile span{color:var(--brand);font-weight:700}
+.tile i{position:absolute;top:4px;right:4px;background:var(--accent);color:#fff;border-radius:99px;min-width:30px;height:30px;line-height:30px;font-style:normal;font-weight:700}
+.tile em{display:block;color:var(--bad);font-style:normal;font-size:12px}
+.chip{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin-top:6px;padding:6px 10px;border-radius:12px;background:#f3e3d0;border:1px solid var(--line);color:var(--ink)}
+.tile .chip b{display:inline;margin:0}.tile div.pic+b{display:block}
+.cart{position:sticky;top:78px}
+.out{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:4px 0 0;color:var(--ink);font-weight:700;cursor:pointer}.out input{width:22px;min-height:22px}
+.cups{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cups button{min-height:44px;padding:4px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--ink)}
+.cups button.on{border-color:var(--accent);background:#fdf0e1}.cups small{display:block;font-weight:400;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:36px;height:36px;border-radius:10px;background:#efe6dc;font-size:20px}
+.total{font-size:19px;margin-bottom:8px}
+.mt{margin-top:10px}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pay button.wide{grid-column:span 1;font-size:13px}
+.credit-box{background:#fdf6ee;border:1px dashed var(--accent);border-radius:12px;padding:10px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.pay button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:700}
+.pay button.on{border-color:var(--brand);background:#f3e3d0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 0 90px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;color:var(--ink)}
+.opts button.on{border-color:var(--accent);background:#fdf0e1}
+.opts small{display:block;font-weight:400;color:var(--mute)}
+.line-btn{width:100%;justify-content:space-between;min-height:60px;font-size:17px;margin-bottom:8px}
+.big{width:100%;min-height:56px;font-size:17px}
+.fab{display:none}
+@media(max-width:780px){
+  .pos{grid-template-columns:1fr}.cart{position:static}
+  .menu{grid-template-columns:repeat(2,1fr)}
+  .fab{display:flex;position:fixed;bottom:12px;left:12px;right:12px;z-index:30;min-height:54px}
+  main{padding-bottom:80px}
+}
+@media print{
+  body{background:#fff}header,main,.fab,.toast,.sheet .row{display:none!important}
+  .shifts{display:none}.overlay{position:static;background:none}.sheet{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>☕ صندوق باریستا · نسخه ۱۰</h1><small id="clock"></small></div>
+  <button class="btn sm" id="histBtn">سفارش‌های امروز</button>
+</header>
+<div class="shifts" id="shifts"></div>
+<main class="pos">
+  <section><div class="menu" id="menu"></div></section>
+  <aside class="card cart" id="cartBox">
+    <h2>سفارش جاری</h2>
+    <div id="cart"></div>
+    <div class="line total"><span>جمع کل</span><b id="total"></b></div>
+    <input id="note" placeholder="یادداشت (میز، بدون شکر …)">
+    <label class="mt">روش پرداخت</label>
+    <div class="pay" id="pay"></div>
+    <div id="creditBox" class="credit-box hide">
+      <input id="creditName" placeholder="نام و نام خانوادگی (اختیاری)">
+      <input id="creditPhone" inputmode="tel" placeholder="شماره موبایل (اختیاری)">
+    </div>
+    <button class="btn ok big" id="submit">✓ ثبت سفارش</button>
+  </aside>
+</main>
+<button class="btn primary fab" id="fab"></button>
+<div class="overlay hide" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+const KEY='cafe_pos_v3', OLD_KEY='cafe_pos_clean_v2';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const latin=s=>String(s??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const num=s=>Number(latin(s).replace(/[^\d.\-]/g,''))||0;
+const fa=n=>Math.round(Number(n)||0).toLocaleString('fa-IR');
+const toman=n=>fa(n)+' تومان';
+const faDate=d=>String(d).replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x]);
+const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function today(d=new Date()){
+  const p={};
+  new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).forEach(x=>p[x.type]=x.value);
+  return `${parseInt(p.year)}/${p.month}/${p.day}`;
+}
+
+// اطلاعات داخل فایل: فقط وقتی مرورگر هنوز چیزی ذخیره نکرده استفاده می‌شود
+function defaults(){
+  return {"v":3,"pin":"23410","nextNo":1026,"shift":"عصر","menu":[{"id":"item_hotchoc","name":"هات چاکلت","price":200000,"visual":"hotchoc","recipe":[{"ingredientId":"ing_hotchoc","amount":40},{"ingredientId":"ing_milk","amount":200}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0},{"id":"item_n2red","name":"N2 Red Rush","price":210000,"visual":"soda","recipe":[{"ingredientId":"ing_syrup","amount":30},{"ingredientId":"ing_soda","amount":250}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":true,"syrupOn":true,"iceExtra":30000,"syrupAmount":30,"syrupExtra":30000},{"id":"item_mxklursudslz","name":"قهوه سینگل","price":100000,"visual":"latte","recipe":[{"ingredientId":"ing_coffee","amount":14}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_mxkmci2xvc62","price":100000},{"beanId":"ing_mxkmdo56ex8w","price":100000},{"beanId":"ing_mxkmewf29ddz","price":130000},{"beanId":"ing_coffee","price":130000}],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0},{"id":"item_mxklzgzkdqit","name":"قهوه دبل","price":120000,"visual":"latte","recipe":[{"ingredientId":"ing_coffee","amount":18}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":150000},{"beanId":"ing_mxkmci2xvc62","price":120000},{"beanId":"ing_mxkmdo56ex8w","price":120000},{"beanId":"ing_mxkmewf29ddz","price":150000}],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0},{"id":"item_mxkpgaunuo8m","name":"آمریکانو","price":210000,"visual":"latte","recipe":[{"ingredientId":"ing_coffee","amount":20}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":150000},{"beanId":"ing_mxkmci2xvc62","price":120000},{"beanId":"ing_mxkmdo56ex8w","price":120000},{"beanId":"ing_mxkmewf29ddz","price":150000}],"tempOn":true,"syrupOn":true,"iceExtra":30000,"syrupAmount":30,"syrupExtra":30000},{"id":"item_mxkpqwf03amj","name":"کاپوچینو","price":210000,"visual":"latte","recipe":[{"ingredientId":"ing_mxkphzw763cs","amount":33},{"ingredientId":"ing_milk","amount":180}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0},{"id":"item_mxkptmq7jqa1","name":"وایت چاکلت","price":200000,"visual":"latte","recipe":[{"ingredientId":"ing_mxkpjcga97zw","amount":33},{"ingredientId":"ing_milk","amount":180}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0},{"id":"item_mxkpuntu76k3","name":"کورتادو","price":180000,"visual":"latte","recipe":[{"ingredientId":"ing_mxkmdo56ex8w","amount":20},{"ingredientId":"ing_milk","amount":40}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":150000},{"beanId":"ing_mxkmci2xvc62","price":120000},{"beanId":"ing_mxkmdo56ex8w","price":120000},{"beanId":"ing_mxkmewf29ddz","price":150000}],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0},{"id":"item_mxkpv8ui6im3","name":"کارامل ماکیاتو","price":220000,"visual":"latte","recipe":[{"ingredientId":"ing_mxkmdo56ex8w","amount":20},{"ingredientId":"ing_milk","amount":180},{"ingredientId":"ing_mxkn04p4kquy","amount":30}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":150000},{"beanId":"ing_mxkmci2xvc62","price":120000},{"beanId":"ing_mxkmdo56ex8w","price":120000},{"beanId":"ing_mxkmewf29ddz","price":150000}],"tempOn":true,"syrupOn":true,"iceExtra":30000,"syrupAmount":30,"syrupExtra":40000},{"id":"item_mxkpwmdf23c9","name":"موکا","price":230000,"visual":"latte","recipe":[{"ingredientId":"ing_mxkmdo56ex8w","amount":20},{"ingredientId":"ing_milk","amount":180},{"ingredientId":"ing_mxkofmptdkbq","amount":30}],"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":150000},{"beanId":"ing_mxkmci2xvc62","price":120000},{"beanId":"ing_mxkmdo56ex8w","price":120000},{"beanId":"ing_mxkmewf29ddz","price":150000}],"tempOn":true,"syrupOn":true,"iceExtra":30000,"syrupAmount":30,"syrupExtra":30000},{"id":"item_mxkpxka5rnti","name":"چایی ساده","price":80000,"visual":"matcha","recipe":[{"ingredientId":"ing_mxkmu87dik75","amount":1}]},{"id":"item_mxkpyis5775e","name":"کوکی نوتلا","price":220000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkmgnhquz3n","amount":1}]},{"id":"item_mxkpzprfuaom","name":"کوکی پسته","price":285000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkmhnkrqcp7","amount":1}]},{"id":"item_mxkrebleybzw","name":"سن سباستین شکلاتی","price":390000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkqru9pbegq","amount":1}]},{"id":"item_mxkreyd7gl9i","name":"سن سباستین","price":375000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkqneoqelku","amount":1}]},{"id":"item_mxkrfi2fc7gk","name":"کوکی لوتوس","price":285000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkmio560tf7","amount":1}]},{"id":"item_mxkrg64u1bhl","name":"برونی لوتوس","price":350000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkmj7jw4o9x","amount":1}]},{"id":"item_mxkrh0yti0ad","name":"برونی اورئو","price":360000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkmlnhu6z1y","amount":1}]},{"id":"item_mxkrhjlg7g7b","name":"سه شیر شکلات","price":375000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkmnpj7gga2","amount":1}]},{"id":"item_mxkrio13pd2l","name":"سه شیر پسته","price":385000,"visual":"cake","recipe":[{"ingredientId":"ing_mxkmpva09ixu","amount":1}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":150000},{"beanId":"ing_mxkmci2xvc62","price":120000},{"beanId":"ing_mxkmdo56ex8w","price":120000},{"beanId":"ing_mxkmewf29ddz","price":150000}],"tempOn":true,"syrupOn":false,"iceExtra":30000,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl0zfrhs8is","name":"لانگ بلک","price":190000,"visual":"latte","recipe":[{"ingredientId":"ing_coffee","amount":20}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":true,"syrupOn":true,"iceExtra":30000,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl1206y3y8a","name":"N2 green rush","price":210000,"visual":"soda","recipe":[{"ingredientId":"ing_mxkncevwkj28","amount":30},{"ingredientId":"ing_soda","amount":200}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[],"tempOn":true,"syrupOn":false,"iceExtra":30000,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl15b510xg8","name":"n2 blue rush","price":210000,"visual":"soda","recipe":[{"ingredientId":"ing_soda","amount":200},{"ingredientId":"ing_mxknfcpc7cta","amount":30}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[],"tempOn":true,"syrupOn":false,"iceExtra":30000,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl16j48llbq","name":"n2 lemonade","price":210000,"visual":"soda","recipe":[{"ingredientId":"ing_mxkn1h32hwew","amount":30},{"ingredientId":"ing_soda","amount":200}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[],"tempOn":true,"syrupOn":true,"iceExtra":30000,"syrupAmount":30,"syrupExtra":30000,"id":"item_mxl18ljqe4yg","name":"n2 special","price":450000,"visual":"soda","recipe":[{"ingredientId":"ing_mxknjevfl7w7","amount":1}]},{"outOn":false,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl1bo6nixjk","name":"سودا طعم دار","price":290000,"visual":"cold","recipe":[{"ingredientId":"ing_mxknl08dqyjp","amount":1}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl1d914abwf","name":"ردبول","price":370000,"visual":"cold","recipe":[{"ingredientId":"ing_mxknjevfl7w7","amount":1}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl1evm4gb8o","name":"هایپ","price":320000,"visual":"cold","recipe":[{"ingredientId":"ing_mxknkavie6m9","amount":1}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl1frn8stqo","name":"لیمون فرش","price":370000,"visual":"cold","recipe":[{"ingredientId":"ing_mxknh3e6v249","amount":1}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl1hl3uwynr","name":"بابل تی","price":280000,"visual":"cold","recipe":[{"ingredientId":"ing_mxknikhl6uuw","amount":1}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0,"id":"item_mxl1ihfg0lef","name":"اب معدنی","price":25000,"visual":"cold","recipe":[{"ingredientId":"ing_mxknmz4wfdc6","amount":1}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":false,"lines":[],"tempOn":false,"syrupOn":true,"iceExtra":0,"syrupAmount":30,"syrupExtra":30000,"id":"item_mxl1jhdbdtd9","name":"شیرموز","price":220000,"visual":"soda","recipe":[{"ingredientId":"ing_milk","amount":200}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":260000},{"beanId":"ing_mxkmci2xvc62","price":250000}],"tempOn":true,"syrupOn":true,"iceExtra":20000,"syrupAmount":30,"syrupExtra":30000,"id":"item_mxm4egm1v9ce","name":"کارامل ماکیاتو","price":220000,"visual":"soda","recipe":[{"ingredientId":"ing_coffee","amount":30},{"ingredientId":"ing_milk","amount":180}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":280000},{"beanId":"ing_mxkmci2xvc62","price":250000}],"tempOn":true,"syrupOn":true,"iceExtra":20000,"syrupAmount":30,"syrupExtra":30000,"id":"item_mxm5b2bebdx7","name":"لته","price":250000,"visual":"latte","recipe":[{"ingredientId":"ing_coffee","amount":30},{"ingredientId":"ing_milk","amount":180}]},{"outOn":true,"outIng":"ing_mxko763lyn5a","lineOn":true,"lines":[{"beanId":"ing_coffee","price":130000},{"beanId":"ing_mxkmci2xvc62","price":10000}],"tempOn":false,"syrupOn":false,"iceExtra":0,"syrupAmount":30,"syrupExtra":0,"id":"item_mxm5dthmtg5g","name":"قهوه سینگل","price":100000,"visual":"latte","recipe":[{"ingredientId":"ing_coffee","amount":14}]}],"expenses":[{"id":"exp_rent","title":"کرایه کافه","amount":20000000},{"id":"exp_elec","title":"برق و انرژی","amount":5000000},{"id":"exp_b_morning","title":"باریستا صبح","amount":11000000},{"id":"exp_b_evening","title":"باریستا عصر","amount":11000000},{"id":"exp_misc","title":"هزینه متفرقه","amount":0},{"id":"exp_personal","title":"مصرف شخصی مدیریت","amount":0}],"orders":[{"id":"ord_mxlp5pd7oeea","receiptNo":1007,"date":"1405/09/22","timestamp":1797157473454,"shift":"صبح","payment":"نقدی","note":"نازنین","items":[{"itemId":"item_mxklzgzkdqit","name":"قهوه دبل · ۷۰/۳۰","price":120000,"qty":1,"cost":50400,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":18}]}],"total":120000},{"id":"ord_mxlp6avce78q","receiptNo":1008,"date":"1405/09/22","timestamp":1797157501321,"shift":"صبح","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklzgzkdqit","name":"قهوه دبل · ۷۰/۳۰","price":120000,"qty":1,"cost":50400,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":18}]}],"total":120000},{"id":"ord_mxlp6jm02bwv","receiptNo":1009,"date":"1405/09/22","timestamp":1797157512649,"shift":"صبح","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":1,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]}],"total":100000},{"id":"ord_mxlp6p337bf2","receiptNo":1010,"date":"1405/09/22","timestamp":1797157519744,"shift":"صبح","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":1,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]}],"total":100000},{"id":"ord_mxlp6vdmhzh6","receiptNo":1011,"date":"1405/09/22","timestamp":1797157527899,"shift":"صبح","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":1,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]}],"total":100000},{"id":"ord_mxlqbb6qa2mv","receiptNo":1013,"date":"1405/09/22","timestamp":1797159414626,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":2,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]},{"itemId":"item_mxl1ihfg0lef","name":"اب معدنی","price":25000,"qty":1,"cost":12500,"recipeSnapshot":[{"ingredientId":"ing_mxknmz4wfdc6","amount":1}]}],"total":225000},{"id":"ord_mxltzilqti1i","receiptNo":1014,"date":"1405/09/22","timestamp":1797165582830,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":2,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]}],"total":200000},{"id":"ord_mxlwjditepdh","receiptNo":1015,"date":"1405/09/22","timestamp":1797169868597,"shift":"عصر","payment":"کارتخوان","note":"قیمت اشتباه 320","items":[{"itemId":"item_mxkpv8ui6im3","name":"کارامل ماکیاتو · ۷۰/۳۰ · هات · کارامل · بیرون‌بر (لیوان 360)","price":120000,"qty":1,"cost":125371.42857142857,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":20},{"ingredientId":"ing_milk","amount":180},{"ingredientId":"ing_mxkn04p4kquy","amount":30},{"ingredientId":"ing_mxko763lyn5a","amount":1}]}],"total":120000},{"id":"ord_mxlwncxqnvd3","receiptNo":1016,"date":"1405/09/22","timestamp":1797170054462,"shift":"عصر","payment":"کارتخوان","note":"قیمت اشتباه ۵۶۰","items":[{"itemId":"item_latte","name":"لته · ۷۰/۳۰ · آیس · فندوق","price":150000,"qty":2,"cost":111371.42857142857,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":20},{"ingredientId":"ing_milk","amount":180},{"ingredientId":"ing_mxkmx57facbd","amount":30}]}],"total":300000},{"id":"ord_mxlwnp6g5j6e","receiptNo":1017,"date":"1405/09/22","timestamp":1797170070329,"shift":"عصر","payment":"نقدی","note":"حسین","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":1,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]}],"total":100000},{"id":"ord_mxlwnuu7b24s","receiptNo":1018,"date":"1405/09/22","timestamp":1797170077663,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklzgzkdqit","name":"قهوه دبل · ۷۰/۳۰","price":120000,"qty":1,"cost":50400,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":18}]}],"total":120000},{"id":"ord_mxlxg8vrbxox","receiptNo":1019,"date":"1405/09/22","timestamp":1797171402231,"shift":"عصر","payment":"کارتخوان","note":"قیمت ۲۸۰ بدون سیروپ","items":[{"itemId":"item_latte","name":"لته · ۷۰/۳۰ · آیس · بدون سیروپ","price":150000,"qty":1,"cost":84800,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":20},{"ingredientId":"ing_milk","amount":180}]}],"total":150000},{"id":"ord_mxlyfq53xlye","receiptNo":1020,"date":"1405/09/22","timestamp":1797173057559,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxkpqwf03amj","name":"کاپوچینو · بیرون‌بر (لیوان 120)","price":210000,"qty":1,"cost":150200,"recipeSnapshot":[{"ingredientId":"ing_mxkphzw763cs","amount":33},{"ingredientId":"ing_milk","amount":180},{"ingredientId":"ing_mxkoaoxnwicd","amount":1}]}],"total":210000},{"id":"ord_mxlygh4gwjfg","receiptNo":1021,"date":"1405/09/22","timestamp":1797173092528,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۵۰/۵۰","price":130000,"qty":1,"cost":42000,"recipeSnapshot":[{"ingredientId":"ing_mxkmewf29ddz","amount":14}]}],"total":130000},{"id":"ord_mxlz9ae7x8a8","receiptNo":1022,"date":"1405/09/22","timestamp":1797174436831,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰ · بیرون‌بر (لیوان 120)","price":100000,"qty":1,"cost":48400,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14},{"ingredientId":"ing_mxkoaoxnwicd","amount":1}]}],"total":100000},{"id":"ord_mxm0circyaqq","receiptNo":1023,"date":"1405/09/22","timestamp":1797176267256,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklzgzkdqit","name":"قهوه دبل · ۷۰/۳۰","price":120000,"qty":1,"cost":50400,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":18}]}],"total":120000},{"id":"ord_mxm1dc9sxil0","receiptNo":1024,"date":"1405/09/22","timestamp":1797177985120,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":2,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]}],"total":200000},{"id":"ord_mxm3ltcitfw5","receiptNo":1025,"date":"1405/09/22","timestamp":1797181739731,"shift":"عصر","payment":"کارتخوان","note":"","items":[{"itemId":"item_mxklursudslz","name":"قهوه سینگل · ۷۰/۳۰","price":100000,"qty":1,"cost":39200,"recipeSnapshot":[{"ingredientId":"ing_mxkmdo56ex8w","amount":14}]}],"total":100000}],"ingredients":[{"id":"ing_coffee","name":"دان قهوه عربیکا","unit":"گرم","packSize":1000,"packPrice":3500000,"stock":0,"min":1000},{"id":"ing_milk","name":"شیر پاکتی","unit":"میلی‌لیتر","packSize":1000,"packPrice":160000,"stock":5100,"min":1000},{"id":"ing_syrup","name":"سیروپ توت فرنگی","unit":"میلی‌لیتر","packSize":700,"packPrice":620000,"stock":2100,"min":1000},{"id":"ing_hotchoc","name":"پودر هات چاکلت","unit":"گرم","packSize":1000,"packPrice":3335000,"stock":1000,"min":200},{"id":"ing_soda","name":"سودا","unit":"میلی‌لیتر","packSize":1000,"packPrice":93000,"stock":8000,"min":1000},{"id":"ing_mxkmci2xvc62","name":"دان قهوه روبستا","unit":"گرم","stock":0,"min":1000,"packSize":1000,"packPrice":2600000},{"id":"ing_mxkmdo56ex8w","name":"دان قهوه ۷۰/۳۰","unit":"گرم","stock":3680,"min":1000,"packSize":1000,"packPrice":2800000},{"id":"ing_mxkmewf29ddz","name":"دان قهوه ۵۰/۵۰","unit":"گرم","stock":1486,"min":1000,"packSize":1000,"packPrice":3000000},{"id":"ing_mxkmgnhquz3n","name":"کوکی نوتلا","unit":"عدد","stock":3,"min":1,"packSize":1,"packPrice":145000},{"id":"ing_mxkmhnkrqcp7","name":"کوکی پسته","unit":"عدد","stock":4,"min":1,"packSize":1,"packPrice":200000},{"id":"ing_mxkmio560tf7","name":"کوکی لوتوس","unit":"عدد","stock":2,"min":1,"packSize":1,"packPrice":200000},{"id":"ing_mxkmj7jw4o9x","name":"برونی لوتوس","unit":"عدد","stock":4,"min":1,"packSize":1,"packPrice":270000},{"id":"ing_mxkmlnhu6z1y","name":"برونی اورئو","unit":"عدد","stock":2,"min":1,"packSize":1,"packPrice":270000},{"id":"ing_mxkmn0mvdn6k","name":"سه شیر توت فرنگی","unit":"عدد","stock":0,"min":1,"packSize":1,"packPrice":268000},{"id":"ing_mxkmnpj7gga2","name":"سه شیر شکلاتی","unit":"عدد","stock":0,"min":1,"packSize":1,"packPrice":268000},{"id":"ing_mxkmpva09ixu","name":"سه شیر پسته","unit":"عدد","stock":0,"min":1,"packSize":1,"packPrice":268000,"outPrice":0},{"id":"ing_mxkmq9aw7lfo","name":"سه شیر توت فرنگی","unit":"گرم","stock":0,"min":1,"packSize":1,"packPrice":385000},{"id":"ing_mxkmu87dik75","name":"چایی","unit":"تی بگ","stock":17,"min":1,"packSize":25,"packPrice":190000},{"id":"ing_mxkmx57facbd","name":"سیروپ فندوق","unit":"میلی لیتر","stock":840,"min":200,"packSize":700,"packPrice":620000,"outPrice":0},{"id":"ing_mxkn04p4kquy","name":"سیروپ کارامل","unit":"میلی لیتر","stock":1070,"min":200,"packSize":700,"packPrice":620000},{"id":"ing_mxkn1h32hwew","name":"سیروپ موهیتو","unit":"میلی لیتر","stock":900,"min":200,"packSize":700,"packPrice":620000,"outPrice":0},{"id":"ing_mxkncevwkj28","name":"سیروپ سیب","unit":"میلی لیتر","stock":1000,"min":100,"packSize":700,"packPrice":620000},{"id":"ing_mxkndadq9i9y","name":"سیروپ انار","unit":"میلی لیتر","stock":300,"min":100,"packSize":700,"packPrice":620000,"outPrice":0},{"id":"ing_mxkndwvceevf","name":"سیروپ رزبری","unit":"میلی لیتر","stock":700,"min":100,"packSize":700,"packPrice":620000},{"id":"ing_mxknepm2t359","name":"سیروپ وانیل","unit":"میلی لیتر","stock":700,"min":100,"packSize":700,"packPrice":620000},{"id":"ing_mxknfcpc7cta","name":"سیروپ بلوکاراسائو","unit":"میلی لیتر","stock":1000,"min":100,"packSize":700,"packPrice":620000},{"id":"ing_mxknh3e6v249","name":"موهیتو قوطی","unit":"عدد","stock":19,"min":2,"packSize":1,"packPrice":134000},{"id":"ing_mxknikhl6uuw","name":"آبمیوه بابل تی","unit":"عدد","stock":14,"min":2,"packSize":1,"packPrice":175000},{"id":"ing_mxknjevfl7w7","name":"ردبول","unit":"عدد","stock":11,"min":2,"packSize":1,"packPrice":283000},{"id":"ing_mxknkavie6m9","name":"هایپ","unit":"عدد","stock":10,"min":2,"packSize":1,"packPrice":158000},{"id":"ing_mxknl08dqyjp","name":"سودا طعم دار","unit":"عدد","stock":15,"min":1,"packSize":1,"packPrice":208000},{"id":"ing_mxknloiahl57","name":"ویتامین سی","unit":"عدد","stock":26,"min":2,"packSize":1,"packPrice":55000},{"id":"ing_mxknmz4wfdc6","name":"آب معدنی","unit":"عدد","stock":59,"min":20,"packSize":1,"packPrice":12500},{"id":"ing_mxknv1f6xzz7","name":"عرق کاسنی","unit":"عدد","stock":9,"min":2,"packSize":1,"packPrice":36000},{"id":"ing_mxknwohtd886","name":"گلاب زعفرون","unit":"عدد","stock":34,"min":7,"packSize":1,"packPrice":36000},{"id":"ing_mxko0dxklfjq","name":"موگوموگو","unit":"عدد","stock":12,"min":2,"packSize":1,"packPrice":40000},{"id":"ing_mxko1030ys9b","name":"سودا توت فرنگی","unit":"لیتر","stock":5000,"min":1000,"packSize":1000,"packPrice":73000},{"id":"ing_mxko763lyn5a","name":"لیوان 360","unit":"عدد","stock":253,"min":10,"packSize":1,"packPrice":14000},{"id":"ing_mxkoaoxnwicd","name":"لیوان 120","unit":"گرم","stock":104,"min":10,"packSize":1,"packPrice":9200},{"id":"ing_mxkod4lxkhwt","name":"هولدر دوتایی","unit":"عدد","stock":900,"min":100,"packSize":1,"packPrice":17000},{"id":"ing_mxkodqxexm48","name":"هولدر دوتایی کوچیک","unit":"عدد","stock":23,"min":1,"packSize":1,"packPrice":12000},{"id":"ing_mxkofmptdkbq","name":"سس شکلات","unit":"گرم","stock":200,"min":100,"packSize":1,"packPrice":350000},{"id":"ing_mxkphzw763cs","name":"کاپوچینو","unit":"گرم","stock":967,"min":300,"packSize":1000,"packPrice":3400000},{"id":"ing_mxkpjcga97zw","name":"وایت چاکلت","unit":"گرم","stock":500,"min":100,"packSize":1000,"packPrice":3000000},{"id":"ing_mxkqneoqelku","name":"سن سباستین","unit":"عدد","stock":0,"min":0,"packSize":1,"packPrice":285000},{"id":"ing_mxkqru9pbegq","name":"سن سباستین شکلاتی","unit":"عدد","stock":0,"min":0,"packSize":1,"packPrice":289000}]};
+}
+// تبدیل داده‌های نسخه‌ی قبلی (یا فایل پشتیبان آن)
+function migrate(o){
+  if(!o||!Array.isArray(o.menu)||!Array.isArray(o.ingredients)) return null;
+  if(o.v===3) return o;
+  const used={};
+  (o.orders||[]).forEach(or=>or.items.forEach(it=>{
+    const r=it.recipeSnapshot||(o.menu.find(m=>m.id===it.itemId)||{}).recipe||[];
+    r.forEach(x=>used[x.ingredientId]=(used[x.ingredientId]||0)+x.amount*it.qty);
+  }));
+  return {v:3,pin:'1234',nextNo:o.nextReceiptNo||1001,shift:o.shift||'صبح',menu:o.menu,expenses:o.expenses||[],
+    orders:(o.orders||[]).map(or=>({id:or.id,receiptNo:or.receiptNo,date:latin(or.date),time:or.time,shift:or.shift,payment:'',note:'',total:or.totalRevenue||0,
+      items:or.items.map(i=>({itemId:i.itemId,name:i.name,qty:i.qty,price:i.unitPrice||0,cost:i.unitCogs||0,recipeSnapshot:i.recipeSnapshot||[]}))})),
+    ingredients:o.ingredients.map(i=>({id:i.id,name:i.name,unit:i.unit,packSize:i.packSize,packPrice:i.packPrice,
+      stock:i.initialStock-(used[i.id]||0),min:i.packSize}))};
+}
+const clock=o=>o.time||new Date(o.timestamp).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+let memory=null;
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(s) return s;
+    const old=migrate(JSON.parse(localStorage.getItem(OLD_KEY)));
+    if(old) return old;
+  }catch(e){}
+  return memory||defaults();
+}
+let S=load();
+function save(){
+  memory=S;
+  try{localStorage.setItem(KEY,JSON.stringify(S));}
+  catch(e){toast('ذخیره نشد! مرورگر اجازه‌ی ذخیره نمی‌دهد.',true);}
+}
+// همیشه قبل از تغییر، آخرین داده خوانده می‌شود تا دو صفحه همدیگر را پاک نکنند
+function change(fn){S=load();const r=fn(S);save();return r;}
+const unitCost=i=>i&&i.packSize>0?i.packPrice/i.packSize:0;
+const itemCost=m=>m.recipe.reduce((t,r)=>t+unitCost(S.ingredients.find(i=>i.id===r.ingredientId))*r.amount,0);
+function moveStock(order,sign){
+  order.items.forEach(it=>(it.recipeSnapshot||[]).forEach(r=>{
+    const g=S.ingredients.find(i=>i.id===r.ingredientId);
+    if(g) g.stock+=sign*r.amount*it.qty;
+  }));
+}
+// لاین قهوه: دانِ رسپی با دانِ لاین انتخاب‌شده عوض می‌شود
+const isBean=id=>{const i=S.ingredients.find(x=>x.id===id);return !!i&&(i.isCoffee||i.name.includes('دان'));};
+const lineName=id=>(S.ingredients.find(i=>i.id===id)?.name||'').replace(/دان|قهوه/g,'').trim();
+const savedLines=m=>(m.lines||[]).filter(l=>S.ingredients.some(i=>i.id===l.beanId));
+// سیروپ و هات/آیس؛ تا وقتی مدیر تنظیم نکرده، از روی اسم آیتم حدس زده می‌شود
+const isSyrup=id=>{const i=S.ingredients.find(x=>x.id===id);return !!i&&(i.isSyrup||i.name.includes('سیروپ'));};
+const syrups=()=>S.ingredients.filter(i=>isSyrup(i.id));
+const syrupName=id=>(S.ingredients.find(i=>i.id===id)?.name||'').replace('سیروپ','').trim();
+const hasSyrup=m=>m.syrupOn??/لته|ماکیاتو/.test(m.name);
+const hasTemp=m=>m.tempOn??/لته|آمریکانو|موکا|ماکیاتو|چاکلت/.test(m.name);
+const ownSyrup=m=>m.recipe.find(r=>isSyrup(r.ingredientId));
+const lines=m=>m.lineOn===false?[]:savedLines(m);
+// هر ماده‌ای که در اسمش «لیوان»، «هولدر» یا «هلدر» باشد (یا با تگ isCup ثبت شده باشد) در بیرون‌بر قابل انتخاب است
+const cups=()=>S.ingredients.filter(i=>i.isCup||/لیوان|هولدر|هلدر/.test(i.name));
+const defCup=m=>(cups().find(c=>c.id===m.outIng)||cups()[0])?.id||'';
+const canOut=m=>m.outOn??!/بیرون/.test(m.name);
+const getCups=o=>Array.isArray(o.cups)?o.cups:(o.cup?[o.cup]:[]);
+function variant(m,o={}){
+  let {name,price,recipe}=m;
+  const l=lines(m).find(x=>x.beanId===o.bean);
+  if(l){name+=' · '+lineName(o.bean);price=l.price;recipe=recipe.map(r=>isBean(r.ingredientId)?{...r,ingredientId:o.bean}:r);}
+  if(hasTemp(m)&&o.temp){name+=' · '+(o.temp==='ice'?'آیس':'هات');if(o.temp==='ice')price+=m.iceExtra||0;}
+  if(hasSyrup(m)&&o.syrup!==undefined){
+    const own=ownSyrup(m);
+    recipe=recipe.filter(r=>!isSyrup(r.ingredientId));
+    if(o.syrup){
+      recipe=[...recipe,{ingredientId:o.syrup,amount:own?.amount||m.syrupAmount||30}];
+      name+=' · '+syrupName(o.syrup);
+      if(!own) price+=m.syrupExtra||0;
+    }else name+=' · بدون سیروپ';
+  }
+  if(o.out&&canOut(m)){
+    const cs=getCups(o).map(id=>cups().find(c=>c.id===id)).filter(Boolean);
+    name+=' · بیرون‌بر';
+    if(cs.length){
+      name+=' ('+cs.map(c=>c.name).join(' + ')+')';
+      cs.forEach(cup=>{
+        price+=cup.outPrice||0;
+        recipe=[...recipe,{ingredientId:cup.id,amount:1}];
+      });
+    }
+  }
+  return {...m,name,price,recipe};
+}
+function toast(t,bad){
+  const e=document.createElement('div');
+  e.className='toast'+(bad?' bad':'');e.textContent=t;
+  document.body.appendChild(e);setTimeout(()=>e.remove(),2600);
+}
+const ART={
+ latte:['☕','#f3e3d0'],hotchoc:['🍫','#ead7cc'],soda:['🥤','#ffdfe3'],matcha:['🍵','#dcf0dd'],
+ cold:['🧊','#d9ecf7'],cake:['🍰','#fdeccb'],food:['🥪','#f1ead2']};
+const art=v=>ART[v]||ART.latte;
+function picHtml(m,size=52){
+  const [emo,bg]=art(m.visual);
+  if(m.image) return `<div class="pic" style="background:${bg};padding:0;overflow:hidden;display:grid;place-items:center"><img src="${m.image}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+  return `<div class="pic" style="background:${bg}">${emo}</div>`;
+}
+</script>
+<script>
+let cart=[], payment='کارتخوان', lastSubmit=0;
+const METHODS=['کارتخوان','نقدی','کارت‌به‌کارت','مهمان مدیریت','قرضی / دفتری'];
+const cartItem=c=>{const m=S.menu.find(x=>x.id===c.id);return m&&variant(m,c);};
+const keyOf=c=>[c.id,c.bean||'',c.temp||'',c.syrup??'-',c.out?1:0,c.out?[...getCups(c)].sort().join(','):''].join('|');
+const defOpts=(m,bean)=>({id:m.id,bean,temp:hasTemp(m)?'hot':undefined,syrup:hasSyrup(m)?(ownSyrup(m)?.ingredientId||''):undefined});
+// مواد لازم برای سبد فعلی به‌علاوه‌ی یک آیتم
+function shortage(extra){
+  const need={};
+  [...cart,...(extra?[{...extra,qty:1}]:[])].forEach(c=>{
+    const m=cartItem(c);
+    m&&m.recipe.forEach(r=>need[r.ingredientId]=(need[r.ingredientId]||0)+r.amount*c.qty);
+  });
+  const bad=Object.keys(need).find(id=>(S.ingredients.find(i=>i.id===id)?.stock??0)<need[id]);
+  return bad?(S.ingredients.find(i=>i.id===bad)?.name||'ماده‌ی اولیه'):null;
+}
+function render(){
+  $('#shifts').innerHTML=[['صبح','☀️'],['عصر','🌙']].map(([n,i])=>`<button class="${(S.shift||'صبح')===n?'on':''}" data-shift="${n}">${i} شیفت ${n}</button>`).join('');
+  $('#menu').innerHTML=S.menu.map(m=>{
+    const ls=lines(m), q=cart.filter(c=>c.id===m.id).reduce((t,c)=>t+c.qty,0), [emo,bg]=art(m.visual);
+    const short=ls.length?(ls.every(l=>shortage(defOpts(m,l.beanId)))?'دان':null):shortage(defOpts(m));
+    return `<${ls.length?'div':'button'} class="tile" data-add="${esc(m.id)}">${q?`<i>${fa(q)}</i>`:''}
+      ${picHtml(m)}<b>${esc(m.name)}</b><span>${ls.length?'لاین را انتخاب کنید':toman(m.price)}</span>${ls.map(l=>`<button class="chip" data-add="${esc(m.id)}" data-bean="${esc(l.beanId)}"><b>${esc(lineName(l.beanId))}</b><small>${fa(l.price)}</small></button>`).join('')}
+      ${short?`<em>موجودی ${esc(short)} کم است</em>`:''}</${ls.length?'div':'button'}>`;
+  }).join('')||'<div class="empty">منو خالی است؛ از پنل مدیریت آیتم اضافه کنید.</div>';
+  cart=cart.filter(c=>{const m=S.menu.find(x=>x.id===c.id);return m&&(lines(m).length?lines(m).some(l=>l.beanId===c.bean):!c.bean);});
+  let total=0,count=0;
+  $('#cart').innerHTML=cart.map(c=>{
+    const m=cartItem(c), k=keyOf(c);total+=m.price*c.qty;count+=c.qty;
+    return `<div class="line"><div><b>${esc(m.name)}</b><div class="mute">${toman(m.price*c.qty)}</div>
+      ${canOut(S.menu.find(x=>x.id===c.id))?`<label class="out"><input type="checkbox" data-out="${esc(k)}" ${c.out?'checked':''}> 🥡 بیرون‌بر</label>${c.out?`<div class="cups">${cups().map(u=>`<button class="${getCups(c).includes(u.id)?'on':''}" data-cup="${esc(u.id)}" data-row="${esc(k)}">${esc(u.name)}<small>${u.outPrice?'+'+fa(u.outPrice):'بدون اضافه'}</small></button>`).join('')}</div>`:''}`:''}</div>
+      <div class="qty"><button data-more="${esc(k)}">+</button><b>${fa(c.qty)}</b><button data-less="${esc(k)}">−</button></div></div>`;
+  }).join('')||'<div class="empty">روی آیتم‌ها بزنید تا اضافه شوند 👆</div>';
+  $('#total').textContent=toman(total);
+  $('#submit').disabled=!cart.length;
+  $('#fab').textContent=`مشاهده‌ی سفارش · ${fa(count)} قلم · ${toman(total)}`;
+  $('#fab').classList.toggle('hide',!count);
+  $('#pay').innerHTML=METHODS.map(p=>`<button class="${p===payment?'on':''}" data-pay="${p}">${p}</button>`).join('');
+  $('#creditBox').classList.toggle('hide',payment!=='قرضی / دفتری');
+}
+function addToCart(o){
+  const s=shortage(o);
+  if(s) toast(`هشدار: موجودی ${s} کافی نیست`,true);
+  const c=cart.find(x=>keyOf(x)===keyOf(o));
+  c?c.qty++:cart.push({...o,qty:1});
+  render();
+}
+let pick=null;
+function add(id,bean){
+  const m=S.menu.find(x=>x.id===id);
+  if(!m) return;
+  if(!lines(m).length&&!hasTemp(m)&&!hasSyrup(m)) return addToCart({id});
+  pick=defOpts(m,bean||lines(m)[0]?.beanId);
+  chooser();
+}
+function chooser(){
+  const m=S.menu.find(x=>x.id===pick.id), v=variant(m,pick);
+  const group=(title,field,items)=>`<label class="mt">${title}</label><div class="opts">${items.map(([val,text])=>`<button class="${pick[field]===val?'on':''}" data-field="${field}" data-val="${esc(val)}">${text}</button>`).join('')}</div>`;
+  show(`<h2>${esc(m.name)}</h2>
+    ${lines(m).length?group('لاین قهوه','bean',lines(m).map(l=>[l.beanId,`${esc(lineName(l.beanId))}<small>${fa(l.price)}</small>`])):''}
+    ${hasTemp(m)?group('هات یا آیس','temp',[['hot','🔥 هات'],['ice',`🧊 آیس${m.iceExtra?`<small>+${fa(m.iceExtra)}</small>`:''}`]]):''}
+    ${hasSyrup(m)?group(`سیروپ${!ownSyrup(m)&&m.syrupExtra?` (+${fa(m.syrupExtra)})`:''}`,'syrup',[['','بدون'],...syrups().map(i=>[i.id,esc(syrupName(i.id))])]):''}
+    <div class="row"><button class="btn" data-close>انصراف</button><button class="btn ok" data-confirm style="flex:1">افزودن · ${toman(v.price)}</button></div>`);
+}
+function submit(){
+  if(!cart.length||Date.now()-lastSubmit<1000) return;
+  S=load();
+  const s=shortage();
+  if(s&&!confirm(`موجودی ${s} طبق سیستم کافی نیست. باز هم ثبت شود؟`)) return;
+  lastSubmit=Date.now();
+  const order=change(S=>{
+    const items=cart.map(c=>{const m=cartItem(c);return{itemId:m.id,name:m.name,price:m.price,qty:c.qty,cost:itemCost(m),recipeSnapshot:m.recipe.map(r=>({...r}))};});
+    const isCredit=payment==='قرضی / دفتری';
+    const o={id:uid('ord'),receiptNo:S.nextNo++,date:today(),timestamp:Date.now(),shift:S.shift||'صبح',payment,note:$('#note').value.trim(),items,total:items.reduce((t,i)=>t+i.price*i.qty,0),
+      ...(isCredit?{customerName:$('#creditName').value.trim(),customerPhone:latin($('#creditPhone').value.trim()),settled:false}:{})};
+    moveStock(o,-1);S.orders.push(o);return o;
+  });
+  cart=[];$('#note').value='';$('#creditName').value='';$('#creditPhone').value='';payment='کارتخوان';render();receipt(order.id);
+}
+function show(html){$('#sheet').innerHTML=html;$('#modal').classList.remove('hide');}
+function receipt(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  show(`<h2>رسید شماره ${fa(o.receiptNo)}</h2><div class="mute">${faDate(o.date)} · ${clock(o)} · شیفت ${esc(o.shift)}${o.payment?' · '+esc(o.payment):''}</div>
+    ${o.items.map(i=>`<div class="line"><span>${esc(i.name)} × ${fa(i.qty)}</span><span>${toman(i.price*i.qty)}</span></div>`).join('')}
+    ${o.note?`<div class="mute">یادداشت: ${esc(o.note)}</div>`:''}
+    <div class="line total"><b>جمع</b><b>${toman(o.total)}</b></div>
+    <div class="row"><button class="btn" data-print>چاپ رسید</button><button class="btn primary" data-close>سفارش بعدی</button></div>`);
+}
+function history(){
+  S=load();
+  const list=S.orders.filter(o=>o.date===today()&&o.payment!=='مهمان مدیریت').reverse();
+  show(`<h2>سفارش‌های امروز (${fa(list.length)})</h2>${list.map(o=>`<div class="line"><div><b>${fa(o.receiptNo)}</b> · ${clock(o)}<div class="mute">${esc(o.items.map(i=>i.name+' ×'+fa(i.qty)).join('، '))}</div><div class="mute">${toman(o.total)} · ${esc(o.payment)}</div></div>
+    <button class="btn sm" data-see="${esc(o.id)}">رسید</button></div>`).join('')||'<div class="empty">هنوز سفارشی ثبت نشده</div>'}
+    <div class="row"><button class="btn primary" data-close>بستن</button></div>`);
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,div.tile'), d=t?.dataset;
+  if(e.target.id==='modal') $('#modal').classList.add('hide');
+  if(!t)return;
+  if(d.add) add(d.add,d.bean);
+  else if(d.cup) toggleCup(d.row,d.cup);
+  else if(d.field){pick[d.field]=d.val;chooser();}
+  else if('confirm' in d){$('#modal').classList.add('hide');addToCart(pick);}
+  else if(d.more){const {qty,...o}=cart.find(x=>keyOf(x)===d.more);addToCart(o);}
+  else if(d.less){const c=cart.find(x=>keyOf(x)===d.less);if(--c.qty<1)cart=cart.filter(x=>x!==c);render();}
+  else if(d.shift){change(S=>S.shift=d.shift);render();}
+  else if(d.pay){payment=d.pay;render();}
+  else if(d.see) receipt(d.see);
+  else if('close' in d) $('#modal').classList.add('hide');
+  else if('print' in d) print();
+  else if(t.id==='submit') submit();
+  else if(t.id==='histBtn') history();
+  else if(t.id==='fab') $('#cartBox').scrollIntoView({behavior:'smooth'});
+});
+// تیک بیرون‌بر و انتخاب چندتایی لیوان/هولدر؛ دو ردیف یکسان با هم جمع می‌شوند
+function setLine(k,changes){
+  const c=cart.find(x=>keyOf(x)===k);if(!c)return;
+  Object.assign(c,changes);
+  const same=cart.find(x=>x!==c&&keyOf(x)===keyOf(c));
+  if(same){same.qty+=c.qty;cart=cart.filter(x=>x!==c);}
+  render();
+}
+function toggleCup(k,cupId){
+  const c=cart.find(x=>keyOf(x)===k);if(!c)return;
+  const cur=[...getCups(c)];
+  const idx=cur.indexOf(cupId);
+  if(idx>-1) cur.splice(idx,1);
+  else cur.push(cupId);
+  setLine(k,{cups:cur,cup:cur[0]||''});
+}
+document.addEventListener('change',e=>{
+  const k=e.target.dataset.out;if(k===undefined)return;
+  const c=cart.find(x=>keyOf(x)===k);
+  const def=c?defCup(S.menu.find(m=>m.id===c.id)):'';
+  const cur=c&&getCups(c).length?getCups(c):(def?[def]:[]);
+  setLine(k,{out:e.target.checked,cups:cur,cup:cur[0]||''});
+});
+window.addEventListener('storage',()=>{S=load();render();});
+$('#clock').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'});
+
+// --- Supabase Cloud Sync Layer (cafeN2) ---
+const SB_URL = 'https://tcmqtptsgovkhcogqkgg.supabase.co';
+const SB_KEY = 'sb_publishable_gVD1cF5115vpvo4dKGeUHA_2RoR4ICv';
+const SB_ROW_ID = 'cafe_main';
+const sbHeaders = {
+  'apikey': SB_KEY,
+  'Authorization': 'Bearer ' + SB_KEY,
+  'Content-Type': 'application/json',
+  'Prefer': 'resolution=merge-duplicates,return=minimal'
+};
+let sbSaving = false, sbDirty = false, sbLastTs = 0;
+
+async function sbPull() {
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/cafe_state?id=eq.${encodeURIComponent(SB_ROW_ID)}&select=data,updated_at`, { headers: sbHeaders });
+    if (!res.ok) { console.warn('Supabase pull HTTP', res.status, await res.text().catch(()=>'')); return null; }
+    const rows = await res.json();
+    if (!Array.isArray(rows) || !rows.length || !rows[0].data) return null;
+    const ts = rows[0].updated_at ? Date.parse(rows[0].updated_at) : 0;
+    return { data: rows[0].data, ts };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function sbPush(dataObj) {
+  if (sbSaving) { sbDirty = true; return; }
+  sbSaving = true;
+  try {
+    const nowIso = new Date().toISOString();
+    const res = await fetch(`${SB_URL}/rest/v1/cafe_state?on_conflict=id`, {
+      method: 'POST',
+      headers: sbHeaders,
+      body: JSON.stringify([{ id: SB_ROW_ID, data: dataObj, updated_at: nowIso }])
+    });
+    if (res.ok) sbLastTs = Date.parse(nowIso);
+    else console.warn('Supabase push HTTP', res.status, await res.text().catch(()=>''));
+  } catch (e) {
+    console.warn('Supabase push failed', e);
+  } finally {
+    sbSaving = false;
+    if (sbDirty) { sbDirty = false; sbPush(S); }
+  }
+}
+
+const _origSave = save;
+save = function() {
+  _origSave();
+  sbPush(S);
+};
+
+function sbMerge(local, remote) {
+  if (!local || !Array.isArray(local.orders)) return remote;
+  const out = JSON.parse(JSON.stringify(remote));
+  out.orders = Array.isArray(out.orders) ? out.orders : [];
+  out.ingredients = Array.isArray(out.ingredients) ? out.ingredients : [];
+  const dead = new Set(out.delOrders || []);
+  const have = new Set(out.orders.map(o => o.id));
+  let added = 0;
+  (local.orders || []).slice().sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0)).forEach(o => {
+    if (!o || have.has(o.id) || dead.has(o.id)) return;
+    have.add(o.id);
+    (o.items || []).forEach(it => (it.recipeSnapshot || []).forEach(r => {
+      const g = out.ingredients.find(i => i.id === r.ingredientId);
+      if (g && typeof g.stock === 'number') g.stock -= r.amount * it.qty;
+    }));
+    out.orders.push(o);
+    added++;
+  });
+  if (added) {
+    out.orders.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    const top = out.orders.reduce((m, o) => Math.max(m, (+o.receiptNo || 0) + 1), 0);
+    out.nextNo = Math.max(out.nextNo || 1, local.nextNo || 0, top);
+  }
+  ['expenses', 'dailyExpenses'].forEach(k => {
+    if (!Array.isArray(out[k])) out[k] = [];
+    const ids = new Set(out[k].map(x => x && x.id));
+    (local[k] || []).forEach(x => { if (x && x.id && !ids.has(x.id)) { ids.add(x.id); out[k].push(x); } });
+  });
+  return out;
+}
+
+async function sbInitSync(onRemote) {
+  const apply = (data) => {
+    S = data;
+    memory = S;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    if (typeof onRemote === 'function') onRemote();
+  };
+  const remote = await sbPull();
+  if (remote && remote.data && typeof remote.data === 'object' && Array.isArray(remote.data.menu)) {
+    const merged = sbMerge(S, remote.data);
+    if (JSON.stringify(merged) !== JSON.stringify(remote.data)) { apply(merged); sbPush(merged); }
+    else apply(remote.data);
+  } else if (S && Array.isArray(S.menu) && S.menu.length) {
+    await sbPush(S);
+  }
+  setInterval(async () => {
+    if (sbSaving) return;
+    const r = await sbPull();
+    if (!r || !r.data || !Array.isArray(r.data.menu)) return;
+    const remoteStr = JSON.stringify(r.data);
+    const merged = sbMerge(S, r.data);
+    const mergedStr = JSON.stringify(merged);
+    if (mergedStr !== remoteStr) {
+      if (mergedStr !== JSON.stringify(S)) apply(merged);
+      sbPush(merged);
+    } else if (remoteStr !== JSON.stringify(S)) {
+      apply(r.data);
+    }
+  }, 4000);
+}
+
+sbInitSync(() => render());
+render();
+</script>
+</body>
+</html>
